@@ -86,6 +86,31 @@ export const resolvers = {
 
   return { token, user };
 },
+updateUser: async (_: unknown, { id, name, role }: any) => {
+  const user = await UserModel.findById(id);
+  if (!user || user.isDeleted) {
+    throw new Error("User not found");
+  }
+
+  if (name) user.name = name;
+  if (role) user.role = role;
+
+  await user.save();
+  return user;
+},
+
+deleteUser: async (_: unknown, { id }: any) => {
+  const user = await UserModel.findById(id);
+  if (!user || user.isDeleted) {
+    throw new Error("User not found");
+  }
+
+  user.isDeleted = true;
+  await user.save();
+
+  return true;
+},
+
 
 
     createCategory: async (_: unknown, { input }: any) => {
@@ -106,6 +131,33 @@ export const resolvers = {
       await category.save();
       return category;
     },
+    updateCategory: async (_: unknown, { id, input }: any) => {
+    const category = await CategoryModel.findById(id);
+    if (!category || category.isDeleted) {
+    throw new Error("Category not found");
+    }
+
+    category.name = input.name ?? category.name;
+    category.slug = input.slug ?? category.slug;
+    category.description = input.description ?? category.description;
+    category.sortOrder = input.sortOrder ?? category.sortOrder;
+
+    await category.save();
+    return category;
+},
+
+deleteCategory: async (_: unknown, { id }: any) => {
+  const category = await CategoryModel.findById(id);
+  if (!category || category.isDeleted) {
+    throw new Error("Category not found");
+  }
+
+  category.isDeleted = true;
+  await category.save();
+
+  return true;
+},
+
 
     createManga: async (_: unknown, { input }: any) => {
       const { title, author, price, stock, categoryId, description, coverImageUrl } = input;
@@ -128,6 +180,43 @@ export const resolvers = {
       await manga.save();
       return manga.populate("category");
     },
+    updateManga: async (_: unknown, { id, input }: any) => {
+  const manga = await MangaModel.findById(id);
+  if (!manga || manga.isDeleted) {
+    throw new Error("Manga not found");
+  }
+
+  if (input.categoryId) {
+    const category = await CategoryModel.findById(input.categoryId);
+    if (!category || category.isDeleted) {
+      throw new Error("Category not found");
+    }
+    manga.category = category._id;
+  }
+
+  manga.title = input.title ?? manga.title;
+  manga.author = input.author ?? manga.author;
+  manga.price = input.price ?? manga.price;
+  manga.stock = input.stock ?? manga.stock;
+  manga.description = input.description ?? manga.description;
+  manga.coverImageUrl = input.coverImageUrl ?? manga.coverImageUrl;
+
+  await manga.save();
+  return manga.populate("category");
+},
+
+deleteManga: async (_: unknown, { id }: any) => {
+  const manga = await MangaModel.findById(id);
+  if (!manga || manga.isDeleted) {
+    throw new Error("Manga not found");
+  }
+
+  manga.isDeleted = true;
+  await manga.save();
+
+  return true;
+},
+
 
     createOrder: async (_: unknown, { input }: any, context: any) => {
   if (!context.currentUserId) {

@@ -127,6 +127,11 @@ export const typeDefs = gql`
     createOrder(input: CreateOrderInput!): Order!
     register(input: CreateUserInput!): AuthPayload!
     login(email: String!, password: String!): AuthPayload!
-
+    updateCategory(id: ID!, input: CreateCategoryInput!): Category!
+    deleteCategory(id: ID!): Boolean!
+    updateManga(id: ID!, input: CreateMangaInput!): Manga!
+    deleteManga(id: ID!): Boolean!
+    updateUser(id: ID!, name: String, role: String): User!
+    deleteUser(id: ID!): Boolean!
   }
 `;
